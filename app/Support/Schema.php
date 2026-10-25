@@ -142,7 +142,7 @@ class Schema
                         'alternateName' => 'OAB SP',
                         'url' => 'https://www.oabsp.org.br',
                     ],
-                    // Quando o usuário informar o número: 'identifier' => ['@type' => 'PropertyValue', 'propertyID' => 'OAB/SP', 'value' => '...'],
+                    // Sem o número de inscrição: o escritório preferiu não publicá-lo
                 ],
                 // Perfis pessoais (o Facebook é do escritório e fica no LegalService)
                 'sameAs' => array_merge(

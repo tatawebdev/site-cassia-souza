@@ -29,7 +29,7 @@
                 <div class="mt-6 space-y-5 text-[17px] leading-relaxed">
                     <p>
                         A Cassia Souza Advocacia Tributária é um escritório de advocacia tributária para empresas,
-                        conduzido pela advogada tributarista Cassia Souza, inscrita na OAB/SP sob o nº 55.965 (Sociedade Individual de Advocacia). Fica em Suzano (SP) e
+                        conduzido pela advogada tributarista Cassia Souza, inscrita na OAB/SP. Fica em Suzano (SP) e
                         atende empresas de todo o Brasil de forma online e, presencialmente, em Suzano e no Alto
                         Tietê, de segunda a sexta, das 9h às 17h.
                     </p>

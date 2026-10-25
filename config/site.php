@@ -34,7 +34,8 @@ return [
     'whatsapp' => '(11) 99738-8186',
     'whatsapp_link' => 'https://api.whatsapp.com/send?phone=5511997388186&text=Olá,%20Cassia%20Souza%20Advocacia%20Tributária!%0A%0ATenho%20interesse%20em%20seus%20serviços%20advocatícios%20⚖️',
     'razao_social' => 'Cassia Souza Sociedade Individual de Advocacia',
-    'oab' => env('SITE_OAB', 'OAB/SP nº 55.965'),
+    // Sem o número de inscrição: decisão do escritório de não publicá-lo
+    'oab' => 'OAB/SP',
     'advogada_responsavel' => 'Cassia Souza',
     'cnpj' => '57.078.276/0001-00',
 ];
