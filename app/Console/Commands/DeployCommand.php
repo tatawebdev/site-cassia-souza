@@ -116,10 +116,9 @@ class DeployCommand extends Command
             $phpBin.' artisan config:cache',
             $phpBin.' artisan route:cache',
             $phpBin.' artisan view:cache',
-            // Avisa o Google das páginas pendentes e, com --loop, libera novas páginas de SEO
-            // (seo:liberar) até acabar a cota do dia (sem pausa: todo deploy tenta);
-            // se falhar, o deploy não para.
-            '('.$phpBin.' artisan google:indexing-sync --loop || echo "Aviso: Google Indexing não sincronizado")',
+            // Sem envio à Google Indexing API: ela é só para vagas de emprego e lives, e o
+            // envio em massa de páginas de cidade contribuiu para a queda do site em 2026.
+            // O Google acha as páginas pelo sitemap.xml.
         ]);
 
         $sshCommand = [

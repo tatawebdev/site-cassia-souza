@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
+ * DESATIVADO em 12/2026: fora de bootstrap/app.php. Pode ser apagado.
+ *
  * Envia ao Google (Indexing API) cada página indexável na primeira vez que ela é
  * aberta. O envio acontece em terminate(), depois que a página já foi entregue ao
  * visitante. Quem decide se a página é indexável é o próprio HTML: meta robots

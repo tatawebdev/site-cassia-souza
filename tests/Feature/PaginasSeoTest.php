@@ -98,6 +98,8 @@ class PaginasSeoTest extends TestCase
 
     public function test_enderecos_antigos_redirecionam(): void
     {
+        $this->get('/index.html')->assertStatus(301)->assertRedirect('/');
+        $this->get('/agendamento')->assertStatus(301)->assertRedirect('/contato');
         $this->get('/arapoti')->assertStatus(301)->assertRedirect('/advocacia-tributaria/arapoti');
         $this->get('/jardim-suzano')->assertStatus(301)->assertRedirect('/advocacia-tributaria/jardim-suzano');
         $this->get("/advocacia-tributaria/alta-floresta-d'oeste")->assertStatus(301)->assertRedirect('/advocacia-tributaria/alta-floresta-doeste');
@@ -120,6 +122,12 @@ class PaginasSeoTest extends TestCase
             ->assertSee('/advocacia-tributaria/aruja')
             // Sinônimos não recebem links
             ->assertDontSee('/escritorio-de-advocacia-tributaria/suzano');
+    }
+
+    public function test_links_entre_paginas_ficam_enxutos(): void
+    {
+        $html = $this->get('/advocacia-tributaria/suzano')->getContent();
+        $this->assertLessThan(150, substr_count($html, '<a '));
     }
 
     public function test_cidade_de_fora_mostra_grupo_alto_tiete(): void

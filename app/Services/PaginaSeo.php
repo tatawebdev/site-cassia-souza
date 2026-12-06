@@ -29,6 +29,29 @@ class PaginaSeo
         'SP' => ['São Paulo', 'de'], 'SE' => ['Sergipe', 'de'], 'TO' => ['Tocantins', 'do'],
     ];
 
+    /** Termo das páginas de cidade que vão no sitemap */
+    public const TERMO_CIDADE = 'advocacia-tributaria';
+
+    /** Município atendido de verdade: Alto Tietê (presencial) ou capital (online) */
+    public function atendida(SeoLocalidade $local): bool
+    {
+        return $local->tipo === 'municipio' && ($local->presencial || $local->capital);
+    }
+
+    /** Cidades em destaque (sitemap e links entre páginas), em ordem de nome */
+    public function cidadesAtendidas(): Collection
+    {
+        return SeoLocalidade::where('tipo', 'municipio')
+            ->where(fn ($q) => $q->where('presencial', true)->orWhere('capital', true))
+            ->orderBy('nome')->get();
+    }
+
+    /** Página editada à mão com texto próprio (não só o modelo com o nome da cidade trocado) */
+    public function temTextoProprio(?SeoPagina $pagina): bool
+    {
+        return $pagina !== null && (filled($pagina->h1) || filled($pagina->introducao) || filled($pagina->secoes));
+    }
+
     /** Termo ativo pelo slug */
     public function termo(string $slug): ?SeoTermo
     {
@@ -84,12 +107,12 @@ class PaginaSeo
             'homonimos' => $local->tipo === 'homonimo' ? $this->homonimos($local) : collect(),
             'vizinhas' => $vizinhas = $this->vizinhas($local),
             // Links "em outros lugares": os outros termos principais nesta localidade
-            // e as cidades em destaque (Grande SP e capitais), sem repetir as vizinhas
+            // e as cidades em destaque (Alto Tietê e capitais), sem repetir as vizinhas.
+            // Antes eram todas as localidades liberadas (~700 links por página).
             'outrosTermos' => SeoTermo::where('ativo', true)->where('indexar', true)->whereNull('canonical')
                 ->where('slug', '!=', $canonicalTermo)->orderBy('nome')->get(),
-            'destaques' => SeoLocalidade::where('tipo', 'municipio')->where('indexar', true)
-                ->whereNotIn('id', $vizinhas->pluck('id')->push($local->id))
-                ->orderBy('nome')->get(),
+            'destaques' => $this->cidadesAtendidas()
+                ->whereNotIn('id', $vizinhas->pluck('id')->push($local->id)->all())->values(),
         ];
     }
 

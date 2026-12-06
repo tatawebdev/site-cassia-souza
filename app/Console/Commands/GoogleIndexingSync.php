@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\IndexedPage;
-use App\Models\SeoPagina;
 use App\Services\IndexacaoGoogle;
 use App\Services\Sitemap;
 use Illuminate\Console\Command;
@@ -13,17 +12,14 @@ use Illuminate\Console\Command;
  * até acabar a cota diária. Quando a cota acaba, para; sem pausa:
  * rodando de novo (ou no próximo deploy), tenta e continua de onde parou.
  *
- * Com --loop: quando não há mais páginas pendentes, libera um novo lote com
- * seo:liberar (Alto Tietê primeiro) e continua enviando, até a cota do dia acabar
- * ou não haver mais o que liberar.
+ * Uso manual e raro: a Indexing API é oficialmente só para vagas de emprego e lives,
+ * e todo envio passa pela detecção de spam do Google. Não roda mais no deploy.
  */
 class GoogleIndexingSync extends Command
 {
     protected $signature = 'google:indexing-sync
         {--force : Reenvia mesmo as URLs já marcadas como indexadas}
-        {--limite= : Envia no máximo esta quantidade nesta rodada}
-        {--loop : Libera novas páginas (seo:liberar) e continua enviando até acabar a cota do Google}
-        {--lote=20 : No --loop, quantas páginas liberar por vez}';
+        {--limite= : Envia no máximo esta quantidade nesta rodada}';
 
     protected $description = 'Envia para a Google Indexing API as páginas do sitemap ainda não indexadas (até a cota diária), registrando o resultado em indexed_pages';
 
@@ -35,45 +31,9 @@ class GoogleIndexingSync extends Command
             return Command::SUCCESS;
         }
 
-        if (! $this->option('loop')) {
-            $r = $this->enviarPendentes($indexacao, $sitemap, (bool) $this->option('force'), (int) $this->option('limite'));
+        $r = $this->enviarPendentes($indexacao, $sitemap, (bool) $this->option('force'), (int) $this->option('limite'));
 
-            return $r['falhas'] > 0 ? Command::FAILURE : Command::SUCCESS;
-        }
-
-        // --loop: envia, libera mais, envia de novo... até a cota acabar
-        $lote = max(1, (int) $this->option('lote'));
-        $enviadas = 0;
-        $liberadas = 0;
-        while (true) {
-            $r = $this->enviarPendentes($indexacao, $sitemap, false, 0);
-            $enviadas += $r['ok'];
-
-            if ($r['limite']) {
-                break;
-            }
-            // Só falhas (erro que não é a cota): para, para não repetir o erro sem fim
-            if ($r['falhas'] > 0 && $r['ok'] === 0) {
-                $this->error('Envios falharam sem ser pela cota; parando. Veja last_error em indexed_pages.');
-
-                return Command::FAILURE;
-            }
-
-            $antes = SeoPagina::where('indexar', true)->count();
-            $this->callSilently('seo:liberar', ['--quantidade' => $lote]);
-            $novas = SeoPagina::where('indexar', true)->count() - $antes;
-            if ($novas === 0) {
-                $this->info('Não há mais páginas para liberar.');
-                break;
-            }
-            $liberadas += $novas;
-            $this->info("Liberadas mais {$novas} páginas (seo:liberar).");
-        }
-
-        $this->newLine();
-        $this->info("Loop concluído: {$liberadas} páginas liberadas e {$enviadas} enviadas ao Google nesta execução.");
-
-        return Command::SUCCESS;
+        return $r['falhas'] > 0 ? Command::FAILURE : Command::SUCCESS;
     }
 
     /**

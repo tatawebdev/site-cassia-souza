@@ -6,7 +6,7 @@ use App\Models\IndexedPage;
 
 /**
  * Envio de páginas para a Google Indexing API com registro em indexed_pages.
- * Usado pelo site (middleware IndexarNoGoogle, ao abrir a página) e pelo comando
+ * Usado só pelo comando manual
  * google:indexing-sync (todas as páginas do sitemap de uma vez).
  *
  * Sem pausa: quando a cota diária acaba, o envio só falha com LIMITE (o comando para

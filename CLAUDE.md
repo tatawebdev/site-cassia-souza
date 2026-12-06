@@ -50,15 +50,22 @@ em `config/faqs.php`), contato (`/contato`), política de privacidade (`/politic
 ~97 mil endereços `/{termo}/{localidade}` herdados do site antigo, respondidos por
 `PaginaSeoController` (rota curinga, a última de `routes/web.php`). Texto no banco (`seo_termos`,
 `seo_localidades`, `seo_paginas`, `seo_blocos`), montado por `App\Services\PaginaSeo`; carga inicial
-com `php artisan seo:importar` (dados em `database/data/seo/`). Só indexam as páginas marcadas
-(hoje: 5 termos principais × Grande SP e capitais); o resto fica `noindex`. `/{localidade}` sozinho
-faz 301 para `/advocacia-tributaria/{localidade}`. Para editar textos ou liberar páginas: skill
-`paginas-seo`.
-Para liberar mais páginas aos poucos: `php artisan seo:liberar --quantidade=20 --enviar` (sorteia combinações
-termo + localidade ainda fechadas, Alto Tietê primeiro, depois bairros, estado de SP e outros estados;
-grava em `seo_paginas.indexar` e envia ao Google até o limite diário). Tudo de uma vez, até acabar a cota
-do dia: `php artisan google:indexing-sync --loop` (libera lotes de 20 e envia; `--lote=N` muda o tamanho).
-O `php artisan deploy` roda esse `--loop` no fim de todo deploy.
+com `php artisan seo:importar` (dados em `database/data/seo/`). `/{localidade}` sozinho faz 301 para
+`/advocacia-tributaria/{localidade}`. **Todas as páginas continuam no ar como estavam** (decisão de 12/2026:
+já estão no Google, só perderam posição).
+
+O que mudou em 12/2026, e não deve voltar:
+- **Nada é enviado ao Google por API.** A Indexing API é só para vagas de emprego e lives; o envio em massa
+  de ~30 mil páginas quase iguais coincidiu com a queda do site (de ~170 para ~7 cliques/mês).
+  `IndexarNoGoogle` saiu de `bootstrap/app.php`, `seo:liberar` foi desativado e o deploy não roda mais
+  `google:indexing-sync --loop` (o comando ficou só para uso manual e pontual).
+- **O sitemap lista só o que importa** (`Sitemap::paginasSeo()`, ~50 URLs): `/advocacia-tributaria`, uma
+  página por cidade atendida (`PaginaSeo::cidadesAtendidas()`: municípios presenciais e capitais) e páginas
+  de `seo_paginas` com texto próprio e `indexar = true`. As outras páginas seguem acessíveis, só não são
+  empurradas.
+- **Menos links por página**: o bloco de destaques lista só as cidades atendidas (antes eram ~700 links).
+
+Para ganhar posição numa cidade, escrever texto próprio para ela em `seo_paginas`: skill `paginas-seo`.
 
 ## Avaliações do Google
 
