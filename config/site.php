@@ -38,5 +38,11 @@ return [
     'oab' => 'OAB/SP',
     'advogada_responsavel' => 'Cassia Souza',
     'cnpj' => '57.078.276/0001-00',
+    // Tags do Google no site todo (novo/partials/whatsapp-ref). IDs públicos: GA4 "Cassia Souza
+    // Advocacia" (fluxo do site, não o do blog) e a conta do Google Ads. Vazio no .env desliga.
+    // GA4 recebe o evento clique_no_whatsapp; o rótulo do Ads é opcional (conversão direta).
+    'ga4_id' => env('GA4_ID', 'G-D5YWLK5C8S'),
+    'google_ads_id' => env('GOOGLE_ADS_ID', 'AW-16605623083'),
+    'google_ads_whatsapp_label' => env('GOOGLE_ADS_WHATSAPP_LABEL'),
 ];
 

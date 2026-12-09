@@ -65,6 +65,9 @@ Route::get('/dashboard/stats', [\App\Http\Controllers\DashboardController::class
     ->middleware(['auth'])->name('dashboard.stats');
 
 Route::middleware('auth')->group(function () {
+    // Cliques no WhatsApp com o código da mensagem e o CSV de conversões para o Google Ads
+    Route::get('/painel/cliques-whatsapp', [\App\Http\Controllers\LandingController::class, 'painel'])->name('lp.painel');
+    Route::get('/painel/cliques-whatsapp/exportar', [\App\Http\Controllers\LandingController::class, 'exportar'])->name('lp.exportar');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -95,6 +98,12 @@ Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name
 Route::get('/llms.txt', \App\Http\Controllers\LlmsController::class)->name('llms');
 
 // Endereços antigos que ainda recebem visitas e buscas
+// Páginas de destino dos anúncios (Google Ads) e o registro do clique no WhatsApp
+Route::get('/empresas/{slug}', [\App\Http\Controllers\LandingController::class, 'show'])
+    ->where('slug', '[a-z0-9-]+')->name('lp');
+Route::post('/lp/clique', [\App\Http\Controllers\LandingController::class, 'clique'])
+    ->middleware('throttle:30,1')->name('lp.clique');
+
 Route::redirect('/index.html', '/', 301);
 Route::redirect('/agendamento', '/contato', 301);
 

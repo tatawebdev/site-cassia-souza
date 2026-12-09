@@ -17,7 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        //
+        // O clique no WhatsApp das páginas de anúncio chega por sendBeacon, sem token
+        $middleware->validateCsrfTokens(except: ['lp/clique']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

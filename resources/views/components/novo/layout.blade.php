@@ -254,6 +254,8 @@
         <i class="fab fa-whatsapp" aria-hidden="true"></i>
     </x-link-whatsapp>
 
+    @include('novo.partials.whatsapp-ref')
+
     <script>
         // Revelar ao rolar (estilos .cs-revelar no novo.css): títulos de seção e
         // cards de serviço, uma vez só. Só esconde o que está abaixo da dobra e
